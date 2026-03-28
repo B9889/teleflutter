@@ -38,7 +38,8 @@ class Authenticator {
   ///
   /// Throws [SecurityError] if any step of the handshake fails validation.
   static Future<(AuthKey, int)> doAuthentication(
-      MTProtoPlainSender sender) async {
+    MTProtoPlainSender sender,
+  ) async {
     final random = Random.secure();
 
     // Step 1: Request PQ
@@ -69,9 +70,10 @@ class Authenticator {
     // The framework is in place; complete implementation depends on
     // the TL layer code generation being wired up.
     throw UnimplementedError(
-        'Full auth implementation requires TL type registration. '
-        'The DH key exchange steps are documented above. '
-        'Wire up the generated TL types to complete this.');
+      'Full auth implementation requires TL type registration. '
+      'The DH key exchange steps are documented above. '
+      'Wire up the generated TL types to complete this.',
+    );
   }
 
   /// Converts little-endian bytes to a [BigInt].
@@ -87,8 +89,11 @@ class Authenticator {
   }
 
   /// Converts a [BigInt] to a little-endian byte array of the given [length].
-  static Uint8List _bigIntToBytes(BigInt value, int length,
-      {bool signed = false}) {
+  static Uint8List _bigIntToBytes(
+    BigInt value,
+    int length, {
+    bool signed = false,
+  }) {
     final result = Uint8List(length);
     var v = signed && value < BigInt.zero
         ? (BigInt.one << (length * 8)) + value
@@ -103,7 +108,9 @@ class Authenticator {
   /// Generates temporary AES key and IV from nonce values for DH parameter
   /// decryption during the key exchange.
   static (Uint8List, Uint8List) generateTempAesKeyIv(
-      BigInt serverNonce, BigInt newNonce) {
+    BigInt serverNonce,
+    BigInt newNonce,
+  ) {
     final serverNonceBytes = _bigIntToBytes(serverNonce, 16, signed: true);
     final newNonceBytes = _bigIntToBytes(newNonce, 32, signed: true);
 
@@ -123,10 +130,7 @@ class Authenticator {
         .bytes;
 
     // tmp_aes_key = hash1 + hash2[0:12]
-    final tmpAesKey = Uint8List.fromList([
-      ...hash1,
-      ...hash2.sublist(0, 12),
-    ]);
+    final tmpAesKey = Uint8List.fromList([...hash1, ...hash2.sublist(0, 12)]);
 
     // tmp_aes_iv = hash2[12:20] + hash3 + new_nonce[0:4]
     final tmpAesIv = Uint8List.fromList([
@@ -163,9 +167,9 @@ class ReqPqMultiRequest extends TLRequest {
 
   @override
   Map<String, dynamic> toDict() => {
-        '_': 'ReqPqMultiRequest',
-        'nonce': nonce.toRadixString(16),
-      };
+    '_': 'ReqPqMultiRequest',
+    'nonce': nonce.toRadixString(16),
+  };
 }
 
 /// TL request for req_DH_params (constructor 0xd712e4be).
@@ -209,10 +213,10 @@ class ReqDHParamsRequest extends TLRequest {
 
   @override
   Map<String, dynamic> toDict() => {
-        '_': 'ReqDHParamsRequest',
-        'nonce': nonce.toRadixString(16),
-        'server_nonce': serverNonce.toRadixString(16),
-      };
+    '_': 'ReqDHParamsRequest',
+    'nonce': nonce.toRadixString(16),
+    'server_nonce': serverNonce.toRadixString(16),
+  };
 }
 
 /// TL request for set_client_DH_params (constructor 0xf5045f1f).
@@ -247,8 +251,8 @@ class SetClientDHParamsRequest extends TLRequest {
 
   @override
   Map<String, dynamic> toDict() => {
-        '_': 'SetClientDHParamsRequest',
-        'nonce': nonce.toRadixString(16),
-        'server_nonce': serverNonce.toRadixString(16),
-      };
+    '_': 'SetClientDHParamsRequest',
+    'nonce': nonce.toRadixString(16),
+    'server_nonce': serverNonce.toRadixString(16),
+  };
 }

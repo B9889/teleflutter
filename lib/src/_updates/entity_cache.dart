@@ -19,8 +19,7 @@ class EntityCache {
     if (_cache.length >= _limit) {
       _cache.remove(_cache.keys.first);
     }
-    _cache[id] =
-        CachedEntity(id, accessHash, username: username, phone: phone);
+    _cache[id] = CachedEntity(id, accessHash, username: username, phone: phone);
   }
 
   CachedEntity? get(int id) => _cache[id];

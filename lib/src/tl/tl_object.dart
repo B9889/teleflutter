@@ -81,7 +81,8 @@ abstract class TLObject {
       for (final e in obj.entries) {
         if (e.key == '_') continue;
         buf.write(
-            '${'  ' * (indent + 1)}${e.key}=${_formatMultiLine(e.value, indent + 1)},\n');
+          '${'  ' * (indent + 1)}${e.key}=${_formatMultiLine(e.value, indent + 1)},\n',
+        );
       }
       buf.write('${'  ' * indent})');
       return buf.toString();
@@ -175,7 +176,7 @@ class TLVector extends TLObject {
 
   @override
   Map<String, dynamic> toDict() => {
-        '_': 'Vector',
-        'items': items.map((e) => e.toDict()).toList(),
-      };
+    '_': 'Vector',
+    'items': items.map((e) => e.toDict()).toList(),
+  };
 }

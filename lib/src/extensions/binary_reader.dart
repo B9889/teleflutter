@@ -19,13 +19,17 @@ class BinaryReader {
   int readInt({bool signed = true}) {
     final bd = ByteData.sublistView(stream, position, position + 4);
     position += 4;
-    return signed ? bd.getInt32(0, Endian.little) : bd.getUint32(0, Endian.little);
+    return signed
+        ? bd.getInt32(0, Endian.little)
+        : bd.getUint32(0, Endian.little);
   }
 
   int readLong({bool signed = true}) {
     final bd = ByteData.sublistView(stream, position, position + 8);
     position += 8;
-    return signed ? bd.getInt64(0, Endian.little) : bd.getUint64(0, Endian.little);
+    return signed
+        ? bd.getInt64(0, Endian.little)
+        : bd.getUint64(0, Endian.little);
   }
 
   double readFloat() {
@@ -60,7 +64,8 @@ class BinaryReader {
     }
     if (position + length > stream.length) {
       throw BufferError(
-          'No more data left to read (need $length, got ${stream.length - position})');
+        'No more data left to read (need $length, got ${stream.length - position})',
+      );
     }
     final result = Uint8List.sublistView(stream, position, position + length);
     position += length;

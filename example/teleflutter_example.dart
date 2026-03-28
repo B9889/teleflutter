@@ -4,7 +4,7 @@ void main() async {
   // Example usage of TeleFlutter
   final client = TelegramClient(
     ':memory:', // or StringSession('...') or path to file
-    12345,      // api_id
+    12345, // api_id
     'your_api_hash_here',
   );
 

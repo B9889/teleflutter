@@ -1,5 +1,10 @@
 import '../crypto/auth_key.dart';
 
+/// Abstract base class representing a Telegram session.
+///
+/// A session stores the DC information, authorization key, and cached entity
+/// data needed to maintain a persistent Telegram connection across restarts.
+/// Subclasses implement persistence (e.g. in-memory, file, or database).
 abstract class Session {
   Session();
 

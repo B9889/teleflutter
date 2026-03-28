@@ -16,7 +16,11 @@ class AES {
   /// - [plainText] is automatically padded with random bytes to 16-byte boundary.
   ///
   /// Returns the encrypted ciphertext as [Uint8List].
-  static Uint8List encryptIge(Uint8List plainText, Uint8List key, Uint8List iv) {
+  static Uint8List encryptIge(
+    Uint8List plainText,
+    Uint8List key,
+    Uint8List iv,
+  ) {
     assert(key.length == 32, 'Key must be 32 bytes');
     assert(iv.length == 32, 'IV must be 32 bytes');
 
@@ -81,10 +85,17 @@ class AES {
   /// - [cipherText] length must be a multiple of 16.
   ///
   /// Returns the decrypted plaintext as [Uint8List].
-  static Uint8List decryptIge(Uint8List cipherText, Uint8List key, Uint8List iv) {
+  static Uint8List decryptIge(
+    Uint8List cipherText,
+    Uint8List key,
+    Uint8List iv,
+  ) {
     assert(key.length == 32, 'Key must be 32 bytes');
     assert(iv.length == 32, 'IV must be 32 bytes');
-    assert(cipherText.length % 16 == 0, 'Ciphertext must be a multiple of 16 bytes');
+    assert(
+      cipherText.length % 16 == 0,
+      'Ciphertext must be a multiple of 16 bytes',
+    );
 
     var iv1 = Uint8List.fromList(iv.sublist(0, 16));
     var iv2 = Uint8List.fromList(iv.sublist(16, 32));

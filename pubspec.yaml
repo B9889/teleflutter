@@ -1,6 +1,6 @@
 name: teleflutter
 description: A complete Dart/Flutter port of the Telethon library — Telegram MTProto client for Dart and Flutter.
-version: 1.42.0
+version: 1.42.1
 homepage: https://github.com/WandsonDev/TeleFlutter
 repository: https://github.com/WandsonDev/TeleFlutter
 issue_tracker: https://github.com/WandsonDev/teleflutter/issues
@@ -9,15 +9,13 @@ environment:
   sdk: ^3.11.4
 
 dependencies:
-  pointycastle: ^3.9.1
+  pointycastle: ^4.0.0
   crypto: ^3.0.6
   convert: ^3.1.2
-  sqflite_common: ^2.5.4
-  sqflite_common_ffi: ^2.3.4
-  path: ^1.9.0
   collection: ^1.18.0
   logging: ^1.3.0
   archive: ^4.0.2
+  web: ^1.1.1
 
 dev_dependencies:
   lints: ^6.0.0

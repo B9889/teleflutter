@@ -63,7 +63,8 @@ class MTProtoPlainSender {
     final authKeyId = reader.readLong();
     if (authKeyId != 0) {
       throw StateError(
-          'Bad auth_key_id in plain response: expected 0, got $authKeyId');
+        'Bad auth_key_id in plain response: expected 0, got $authKeyId',
+      );
     }
 
     final responseMsgId = reader.readLong();

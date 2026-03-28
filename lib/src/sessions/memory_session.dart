@@ -1,6 +1,7 @@
 import '../crypto/auth_key.dart';
 import 'abstract_session.dart';
 
+/// Holds the update sequence state for a Telegram entity.
 class UpdateState {
   int pts;
   int qts;
@@ -10,6 +11,10 @@ class UpdateState {
   UpdateState({this.pts = 0, this.qts = 0, this.date = 0, this.seq = 0});
 }
 
+/// A non-persistent, in-memory implementation of [Session].
+///
+/// All session data (DC info, auth key, entities) is stored in RAM and
+/// discarded when the process exits. Useful for short-lived scripts and tests.
 class MemorySession extends Session {
   int _dcId = 0;
   String _serverAddress = '';
@@ -33,15 +38,22 @@ class MemorySession extends Session {
     _port = port;
   }
 
-  @override int get dcId => _dcId;
-  @override String get serverAddress => _serverAddress;
-  @override int get port => _port;
+  @override
+  int get dcId => _dcId;
+  @override
+  String get serverAddress => _serverAddress;
+  @override
+  int get port => _port;
 
-  @override AuthKey? get authKey => _authKey;
-  @override set authKey(AuthKey? value) => _authKey = value;
+  @override
+  AuthKey? get authKey => _authKey;
+  @override
+  set authKey(AuthKey? value) => _authKey = value;
 
-  @override int? get takeoutId => _takeoutId;
-  @override set takeoutId(int? value) => _takeoutId = value;
+  @override
+  int? get takeoutId => _takeoutId;
+  @override
+  set takeoutId(int? value) => _takeoutId = value;
 
   @override
   dynamic getUpdateState(int entityId) => _updateStates[entityId];

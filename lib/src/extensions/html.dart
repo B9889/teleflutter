@@ -34,7 +34,9 @@ import 'markdown.dart';
           entities.add(MessageEntityCode(startOffset, length));
           break;
         case 'pre':
-          entities.add(MessageEntityPre(startOffset, length, attrs['language'] ?? ''));
+          entities.add(
+            MessageEntityPre(startOffset, length, attrs['language'] ?? ''),
+          );
           break;
         case 's':
         case 'del':

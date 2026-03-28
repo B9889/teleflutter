@@ -1,5 +1,5 @@
 import 'dart:typed_data';
-import 'dart:io';
+import 'package:archive/archive.dart';
 import '../../extensions/binary_reader.dart';
 import '../../extensions/binary_writer.dart';
 import '../tl_object.dart';
@@ -32,11 +32,11 @@ class TLMessage extends TLObject {
 
   @override
   Map<String, dynamic> toDict() => {
-        '_': 'TLMessage',
-        'msg_id': msgId,
-        'seq_no': seqNo,
-        'obj': obj.toDict(),
-      };
+    '_': 'TLMessage',
+    'msg_id': msgId,
+    'seq_no': seqNo,
+    'obj': obj.toDict(),
+  };
 }
 
 // RpcResult
@@ -63,7 +63,10 @@ class RpcResult extends TLObject {
       final errorCode = reader.readInt();
       final errorMessage = reader.tgReadString();
       return RpcResult(
-          reqMsgId, Uint8List(0), RpcErrorObj(errorCode, errorMessage));
+        reqMsgId,
+        Uint8List(0),
+        RpcErrorObj(errorCode, errorMessage),
+      );
     }
 
     if (innerCode == GzipPacked.constructorIdValue) {
@@ -87,10 +90,7 @@ class RpcResult extends TLObject {
   }
 
   @override
-  Map<String, dynamic> toDict() => {
-        '_': 'RpcResult',
-        'req_msg_id': reqMsgId,
-      };
+  Map<String, dynamic> toDict() => {'_': 'RpcResult', 'req_msg_id': reqMsgId};
 }
 
 class RpcErrorObj extends TLObject {
@@ -107,10 +107,10 @@ class RpcErrorObj extends TLObject {
   Uint8List toBytes() => Uint8List(0);
   @override
   Map<String, dynamic> toDict() => {
-        '_': 'RpcError',
-        'error_code': errorCode,
-        'error_message': errorMessage,
-      };
+    '_': 'RpcError',
+    'error_code': errorCode,
+    'error_message': errorMessage,
+  };
 }
 
 // MessageContainer
@@ -134,7 +134,8 @@ class MessageContainer extends TLObject {
     for (var i = 0; i < count; i++) {
       final msgId = reader.readLong();
       final seqNo = reader.readInt();
-      reader.readInt(); // length — consumed but not used; body follows immediately
+      reader
+          .readInt(); // length — consumed but not used; body follows immediately
       final obj = reader.tgReadObject();
       messages.add(TLMessage(msgId, seqNo, obj));
     }
@@ -154,9 +155,9 @@ class MessageContainer extends TLObject {
 
   @override
   Map<String, dynamic> toDict() => {
-        '_': 'MessageContainer',
-        'messages': messages.map((m) => m.toDict()).toList(),
-      };
+    '_': 'MessageContainer',
+    'messages': messages.map((m) => m.toDict()).toList(),
+  };
 }
 
 // GzipPacked
@@ -174,7 +175,7 @@ class GzipPacked extends TLObject {
 
   static GzipPacked fromReader(BinaryReader reader) {
     final packedData = reader.tgReadBytes();
-    final decompressed = gzip.decode(packedData);
+    final decompressed = GZipDecoder().decodeBytes(packedData);
     return GzipPacked(Uint8List.fromList(decompressed));
   }
 
@@ -182,7 +183,7 @@ class GzipPacked extends TLObject {
     // Only gzip large content-related requests
     if (!contentRelated || data.length < 512) return data;
 
-    final compressed = gzip.encode(data);
+    final compressed = GZipEncoder().encode(data);
     if (compressed.length + 8 >= data.length) return data;
 
     final writer = BinaryWriter();
@@ -195,16 +196,16 @@ class GzipPacked extends TLObject {
   Uint8List toBytes() {
     final writer = BinaryWriter();
     writer.writeInt(constructorIdValue, signed: false);
-    final compressed = gzip.encode(data);
+    final compressed = GZipEncoder().encode(data);
     writer.tgWriteBytes(Uint8List.fromList(compressed));
     return writer.toBytes();
   }
 
   @override
   Map<String, dynamic> toDict() => {
-        '_': 'GzipPacked',
-        'data_length': data.length,
-      };
+    '_': 'GzipPacked',
+    'data_length': data.length,
+  };
 }
 
 // Map of core objects by constructor ID

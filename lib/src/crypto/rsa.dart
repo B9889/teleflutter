@@ -107,8 +107,11 @@ class RSA {
   ///
   /// If [useOld] is false (default), old keys will not be used.
   /// Returns null if no matching key is found.
-  static Uint8List? encrypt(int fingerprint, Uint8List data,
-      {bool useOld = false}) {
+  static Uint8List? encrypt(
+    int fingerprint,
+    Uint8List data, {
+    bool useOld = false,
+  }) {
     _ensureInitialized();
 
     final serverKey = _serverKeys[fingerprint];
@@ -170,8 +173,7 @@ class RSA {
     // Strip PEM headers and decode base64
     final lines = pem
         .split('\n')
-        .where(
-            (line) => !line.startsWith('-----') && line.trim().isNotEmpty)
+        .where((line) => !line.startsWith('-----') && line.trim().isNotEmpty)
         .join('');
     final bytes = _base64Decode(lines);
 
@@ -180,7 +182,9 @@ class RSA {
 
     // SEQUENCE
     if (bytes[offset] != 0x30) {
-      throw FormatException('Expected SEQUENCE tag (0x30), got 0x${bytes[offset].toRadixString(16)}');
+      throw FormatException(
+        'Expected SEQUENCE tag (0x30), got 0x${bytes[offset].toRadixString(16)}',
+      );
     }
     offset++;
     final seqLength = _readDerLength(bytes, offset);
@@ -188,7 +192,9 @@ class RSA {
 
     // First INTEGER (modulus)
     if (bytes[offset] != 0x02) {
-      throw FormatException('Expected INTEGER tag (0x02), got 0x${bytes[offset].toRadixString(16)}');
+      throw FormatException(
+        'Expected INTEGER tag (0x02), got 0x${bytes[offset].toRadixString(16)}',
+      );
     }
     offset++;
     final nLength = _readDerLength(bytes, offset);
@@ -199,7 +205,9 @@ class RSA {
 
     // Second INTEGER (exponent)
     if (bytes[offset] != 0x02) {
-      throw FormatException('Expected INTEGER tag (0x02), got 0x${bytes[offset].toRadixString(16)}');
+      throw FormatException(
+        'Expected INTEGER tag (0x02), got 0x${bytes[offset].toRadixString(16)}',
+      );
     }
     offset++;
     final eLength = _readDerLength(bytes, offset);
@@ -212,7 +220,9 @@ class RSA {
 
   /// Reads a DER length field starting at [offset] in [bytes].
   static ({int length, int nextOffset}) _readDerLength(
-      Uint8List bytes, int offset) {
+    Uint8List bytes,
+    int offset,
+  ) {
     if (bytes[offset] < 0x80) {
       return (length: bytes[offset], nextOffset: offset + 1);
     }

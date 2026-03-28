@@ -4,7 +4,6 @@
 // Manages the send/recv loops, pending request tracking, acknowledgments,
 // and handles various server responses (RPC results, bad salt, etc.).
 import 'dart:async';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:logging/logging.dart';
@@ -76,14 +75,14 @@ class MTProtoSender {
     Future<void> Function(AuthKey)? authKeyCallback,
     StreamController<TLObject>? updatesQueue,
     Future<void> Function()? autoReconnectCallback,
-  })  : authKey = authKey ?? AuthKey(null),
-        _retries = retries,
-        _delay = delay,
-        _autoReconnect = autoReconnect,
-        _connectTimeout = connectTimeout,
-        _authKeyCallback = authKeyCallback,
-        _updatesQueue = updatesQueue,
-        _autoReconnectCallback = autoReconnectCallback {
+  }) : authKey = authKey ?? AuthKey(null),
+       _retries = retries,
+       _delay = delay,
+       _autoReconnect = autoReconnect,
+       _connectTimeout = connectTimeout,
+       _authKeyCallback = authKeyCallback,
+       _updatesQueue = updatesQueue,
+       _autoReconnectCallback = autoReconnectCallback {
     _state = MTProtoState(this.authKey);
   }
 
@@ -124,8 +123,9 @@ class MTProtoSender {
     if (!authKey.isValid) {
       _log.info('No auth key, generating...');
       final plain = MTProtoPlainSender(_connection!);
-      final (newAuthKey, timeOffset) =
-          await Authenticator.doAuthentication(plain);
+      final (newAuthKey, timeOffset) = await Authenticator.doAuthentication(
+        plain,
+      );
       authKey.key = newAuthKey.key;
       _state.timeOffset = timeOffset;
 
@@ -147,8 +147,11 @@ class MTProtoSender {
   ///
   /// If [ordered] is true and [after] is provided, the request will only be
   /// processed by the server after the specified request completes.
-  Future<TLObject> send(TLRequest request,
-      {bool ordered = false, RequestState? after}) async {
+  Future<TLObject> send(
+    TLRequest request, {
+    bool ordered = false,
+    RequestState? after,
+  }) async {
     final state = RequestState(request, after: after);
     _sendQueue.add(state);
     // Wake up the send loop
@@ -170,7 +173,7 @@ class MTProtoSender {
     }
 
     // Cancel all pending requests
-    final pendingError = const SocketException('Disconnected');
+    final pendingError = const ConnectionException('Disconnected');
     for (final state in _pendingState.values) {
       if (!state.future.isCompleted) {
         state.future.completeError(pendingError);
@@ -244,8 +247,10 @@ class MTProtoSender {
 
       final encrypted = _state.encryptMessageData(writer.toBytes());
       await _connection!.send(encrypted);
-      _log.fine('Sent request ${state.request.runtimeType} '
-          'msg_id=${state.msgId}');
+      _log.fine(
+        'Sent request ${state.request.runtimeType} '
+        'msg_id=${state.msgId}',
+      );
     }
   }
 
@@ -331,14 +336,18 @@ class MTProtoSender {
     final state = _pendingState.remove(result.reqMsgId);
     if (state == null) {
       _log.warning(
-          'Received RPC result for unknown message ${result.reqMsgId}');
+        'Received RPC result for unknown message ${result.reqMsgId}',
+      );
       return;
     }
 
     if (result.error != null) {
       final err = result.error as RpcErrorObj;
-      final rpcErr = rpcMessageToError(err.errorCode, err.errorMessage,
-          requestId: result.reqMsgId);
+      final rpcErr = rpcMessageToError(
+        err.errorCode,
+        err.errorMessage,
+        requestId: result.reqMsgId,
+      );
       if (!state.future.isCompleted) {
         state.future.completeError(rpcErr);
       }
@@ -388,8 +397,10 @@ class MTProtoSender {
     reader.readInt(); // bad_msg_seqno
     final errorCode = reader.readInt();
 
-    _log.warning('Bad message notification: code $errorCode '
-        'for msg_id $badMsgId');
+    _log.warning(
+      'Bad message notification: code $errorCode '
+      'for msg_id $badMsgId',
+    );
 
     final state = _pendingState.remove(badMsgId);
     if (state != null && !state.future.isCompleted) {
@@ -425,7 +436,7 @@ class MTProtoSender {
     } catch (e) {
       _log.severe('Failed to reconnect: $e');
       // Fail all pending requests
-      final error = SocketException('Reconnection failed: $e');
+      final error = ConnectionException('Reconnection failed: $e');
       for (final state in _pendingState.values) {
         if (!state.future.isCompleted) {
           state.future.completeError(error);

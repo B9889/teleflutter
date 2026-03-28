@@ -32,7 +32,7 @@ class RequestState {
   final RequestState? after;
 
   RequestState(this.request, {this.after})
-      : msgId = 0,
-        data = request.toBytes(),
-        future = Completer<TLObject>();
+    : msgId = 0,
+      data = request.toBytes(),
+      future = Completer<TLObject>();
 }

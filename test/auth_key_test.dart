@@ -9,10 +9,13 @@ void main() {
       expect(k.isValid, isFalse);
     });
 
-    test('zero-filled key is valid (isValid checks for non-null, not content)', () {
-      final k = AuthKey(Uint8List(256));
-      expect(k.isValid, isTrue);
-    });
+    test(
+      'zero-filled key is valid (isValid checks for non-null, not content)',
+      () {
+        final k = AuthKey(Uint8List(256));
+        expect(k.isValid, isTrue);
+      },
+    );
 
     test('non-zero key is valid', () {
       final bytes = Uint8List(256);

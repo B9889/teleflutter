@@ -58,7 +58,7 @@ class MTProtoState {
   int _ignoreCount = 0;
 
   MTProtoState(this.authKey, {Logger? logger})
-      : _log = logger ?? Logger('MTProtoState') {
+    : _log = logger ?? Logger('MTProtoState') {
     reset();
   }
 
@@ -91,17 +91,25 @@ class MTProtoState {
   ///
   /// Returns a tuple of (aesKey, aesIv), each 32 bytes.
   static (Uint8List, Uint8List) calcKey(
-      Uint8List authKeyData, Uint8List msgKey, bool client) {
+    Uint8List authKeyData,
+    Uint8List msgKey,
+    bool client,
+  ) {
     final x = client ? 0 : 8;
 
     final sha256a = sha256
         .convert(
-            Uint8List.fromList([...msgKey, ...authKeyData.sublist(x, x + 36)]))
+          Uint8List.fromList([...msgKey, ...authKeyData.sublist(x, x + 36)]),
+        )
         .bytes;
 
     final sha256b = sha256
-        .convert(Uint8List.fromList(
-            [...authKeyData.sublist(x + 40, x + 76), ...msgKey]))
+        .convert(
+          Uint8List.fromList([
+            ...authKeyData.sublist(x + 40, x + 76),
+            ...msgKey,
+          ]),
+        )
         .bytes;
 
     final aesKey = Uint8List.fromList([
@@ -125,9 +133,12 @@ class MTProtoState {
   /// container to enforce ordering relative to the specified message.
   ///
   /// Returns the assigned message ID.
-  int writeDataAsMessage(BinaryWriter buffer, Uint8List data,
-      bool contentRelated,
-      {int? afterId}) {
+  int writeDataAsMessage(
+    BinaryWriter buffer,
+    Uint8List data,
+    bool contentRelated, {
+    int? afterId,
+  }) {
     final msgId = _getNewMsgId();
     final seqNo = _getSeqNo(contentRelated);
 
@@ -137,8 +148,10 @@ class MTProtoState {
     } else {
       // Wrap in InvokeAfterMsg
       final writer = BinaryWriter();
-      writer.writeInt(0xcb9f372d,
-          signed: false); // InvokeAfterMsgRequest constructor
+      writer.writeInt(
+        0xcb9f372d,
+        signed: false,
+      ); // InvokeAfterMsgRequest constructor
       writer.writeLong(afterId);
       writer.write(data);
       body = GzipPacked.gzipIfSmaller(contentRelated, writer.toBytes());
@@ -178,11 +191,13 @@ class MTProtoState {
 
     // msg_key_large = SHA256(auth_key[88:120] + data + padding)
     final msgKeyLarge = sha256
-        .convert(Uint8List.fromList([
-          ...authKey.key!.sublist(88, 120),
-          ...paddedData,
-          ...padding,
-        ]))
+        .convert(
+          Uint8List.fromList([
+            ...authKey.key!.sublist(88, 120),
+            ...paddedData,
+            ...padding,
+          ]),
+        )
         .bytes;
 
     final msgKey = Uint8List.fromList(msgKeyLarge.sublist(8, 24));
@@ -216,27 +231,29 @@ class MTProtoState {
       throw InvalidBufferError(body.toList());
     }
 
-    final keyId =
-        ByteData.sublistView(body, 0, 8).getUint64(0, Endian.little);
+    final keyId = ByteData.sublistView(body, 0, 8).getUint64(0, Endian.little);
     if (keyId != authKey.keyId) {
       throw SecurityError('Server replied with an invalid auth key');
     }
 
     final msgKey = Uint8List.sublistView(body, 8, 24);
     final (aesKey, aesIv) = calcKey(authKey.key!, msgKey, false);
-    final decrypted =
-        AES.decryptIge(Uint8List.sublistView(body, 24), aesKey, aesIv);
+    final decrypted = AES.decryptIge(
+      Uint8List.sublistView(body, 24),
+      aesKey,
+      aesIv,
+    );
 
     // Verify msg_key matches SHA256 of auth_key[96:128] + decrypted
     final ourKey = sha256
         .convert(
-            Uint8List.fromList([...authKey.key!.sublist(96, 128), ...decrypted]))
+          Uint8List.fromList([...authKey.key!.sublist(96, 128), ...decrypted]),
+        )
         .bytes;
 
     for (var i = 0; i < 16; i++) {
       if (msgKey[i] != ourKey[i + 8]) {
-        throw SecurityError(
-            "Received msg_key doesn't match with expected one");
+        throw SecurityError("Received msg_key doesn't match with expected one");
       }
     }
 
@@ -280,8 +297,7 @@ class MTProtoState {
   void _countIgnored() {
     _ignoreCount++;
     if (_ignoreCount >= maxConsecutiveIgnored) {
-      throw SecurityError(
-          'Too many messages had to be ignored consecutively');
+      throw SecurityError('Too many messages had to be ignored consecutively');
     }
   }
 

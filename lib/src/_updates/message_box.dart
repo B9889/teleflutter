@@ -90,7 +90,8 @@ class MessageBox {
     // Gap detected: remote PTS jumped ahead
     if (ptsInfo.pts - ptsInfo.ptsCount > currentState.pts) {
       _log.info(
-          'Possible gap for $entry: expected ${currentState.pts}, got ${ptsInfo.pts} (count=${ptsInfo.ptsCount})');
+        'Possible gap for $entry: expected ${currentState.pts}, got ${ptsInfo.pts} (count=${ptsInfo.ptsCount})',
+      );
       _possibleGaps.putIfAbsent(entry, () => []).add(update);
       return;
     }

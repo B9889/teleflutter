@@ -58,16 +58,21 @@ class AuthKey {
     final data = writer.toBytes();
     final hash = sha1.convert(data).bytes;
     // bytes 4..20 as little-endian signed 128-bit int
-    return _bytesToBigInt(Uint8List.fromList(hash.sublist(4, 20)),
-        signed: true);
+    return _bytesToBigInt(
+      Uint8List.fromList(hash.sublist(4, 20)),
+      signed: true,
+    );
   }
 
   /// Whether this key contains valid data.
   bool get isValid => _key != null;
 
   /// Converts a [BigInt] to a little-endian byte array of the given [length].
-  static Uint8List _bigIntToBytes(BigInt value, int length,
-      {bool signed = false}) {
+  static Uint8List _bigIntToBytes(
+    BigInt value,
+    int length, {
+    bool signed = false,
+  }) {
     final result = Uint8List(length);
     var v = signed && value < BigInt.zero
         ? (BigInt.one << (length * 8)) + value

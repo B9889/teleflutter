@@ -3,7 +3,8 @@ import 'dart:typed_data';
 import 'package:logging/logging.dart';
 import '../network/mtproto_sender.dart';
 import '../network/connection/connection.dart';
-import '../network/connection/tcp_full.dart';
+import '../network/connection/_default_factory.dart'
+    if (dart.library.js_interop) '../network/connection/_default_factory_web.dart';
 import '../sessions/abstract_session.dart';
 import '../sessions/memory_session.dart';
 import '../sessions/string_session.dart';
@@ -16,8 +17,20 @@ const String defaultIpv4Ip = '149.154.167.51';
 const String defaultIpv6Ip = '2001:67c:4e8:f002::a';
 const int defaultPort = 443;
 
+/// Factory function that creates a [Connection] for a given DC.
 typedef ConnectionFactory = Connection Function(String ip, int port, int dcId);
 
+/// A Telegram MTProto client that handles authentication, messaging, and updates.
+///
+/// This is the main entry point for interacting with the Telegram API.
+/// It manages the MTProto connection, session persistence, and event handling.
+///
+/// Example:
+/// ```dart
+/// final client = TelegramClient(':memory:', apiId, apiHash);
+/// await client.connect();
+/// client.on(NewMessage(), (event) => print(event));
+/// ```
 class TelegramClient {
   final int apiId;
   final String apiHash;
@@ -40,7 +53,8 @@ class TelegramClient {
 
   MTProtoSender? _sender;
   bool _connected = false;
-  final StreamController<TLObject> _updatesController = StreamController<TLObject>.broadcast();
+  final StreamController<TLObject> _updatesController =
+      StreamController<TLObject>.broadcast();
   final List<(EventBuilder, Function)> _eventHandlers = [];
 
   TelegramClient(
@@ -102,7 +116,7 @@ class TelegramClient {
 
     final connection = connectionFactory != null
         ? connectionFactory!(ip, port, dcId)
-        : ConnectionTcpFull(ip, port, dcId);
+        : createDefaultConnection(ip, port, dcId);
 
     _sender = MTProtoSender(
       authKey: _session.authKey,
@@ -207,19 +221,28 @@ class TelegramClient {
     return this;
   }
 
-  Future<TLObject> sendCodeRequest(String phone, {bool forceSms = false}) async {
+  Future<TLObject> sendCodeRequest(
+    String phone, {
+    bool forceSms = false,
+  }) async {
     // Send auth.sendCode request
     throw UnimplementedError('Requires TL type registration for auth.sendCode');
   }
 
-  Future<TLObject> signIn({String? phone, String? code, String? password}) async {
+  Future<TLObject> signIn({
+    String? phone,
+    String? code,
+    String? password,
+  }) async {
     // Send auth.signIn request
     throw UnimplementedError('Requires TL type registration for auth.signIn');
   }
 
   Future<TLObject> signInBot(String botToken) async {
     // Send auth.importBotAuthorization
-    throw UnimplementedError('Requires TL type registration for auth.importBotAuthorization');
+    throw UnimplementedError(
+      'Requires TL type registration for auth.importBotAuthorization',
+    );
   }
 
   Future<void> signOut() async {
@@ -229,7 +252,9 @@ class TelegramClient {
 
   Future<TLObject> getMe() async {
     // Send users.getUsers with InputUserSelf
-    throw UnimplementedError('Requires TL type registration for users.getUsers');
+    throw UnimplementedError(
+      'Requires TL type registration for users.getUsers',
+    );
   }
 
   // Message methods
@@ -242,7 +267,9 @@ class TelegramClient {
     bool silent = false,
     DateTime? scheduleDate,
   }) async {
-    throw UnimplementedError('Requires TL type registration for messages.sendMessage');
+    throw UnimplementedError(
+      'Requires TL type registration for messages.sendMessage',
+    );
   }
 
   Future<TLObject> editMessage(
@@ -251,7 +278,9 @@ class TelegramClient {
     String text, {
     String? parseMode,
   }) async {
-    throw UnimplementedError('Requires TL type registration for messages.editMessage');
+    throw UnimplementedError(
+      'Requires TL type registration for messages.editMessage',
+    );
   }
 
   Future<void> deleteMessages(
@@ -259,7 +288,9 @@ class TelegramClient {
     List<int> messageIds, {
     bool revoke = true,
   }) async {
-    throw UnimplementedError('Requires TL type registration for messages.deleteMessages');
+    throw UnimplementedError(
+      'Requires TL type registration for messages.deleteMessages',
+    );
   }
 
   Future<TLObject> sendFile(
@@ -270,19 +301,22 @@ class TelegramClient {
     int? replyTo,
     String? parseMode,
   }) async {
-    throw UnimplementedError('Requires TL type registration for messages.sendMedia');
+    throw UnimplementedError(
+      'Requires TL type registration for messages.sendMedia',
+    );
   }
 
-  Future<Uint8List> downloadMedia(
-    dynamic message, {
-    String? file,
-  }) async {
-    throw UnimplementedError('Requires TL type registration for upload.getFile');
+  Future<Uint8List> downloadMedia(dynamic message, {String? file}) async {
+    throw UnimplementedError(
+      'Requires TL type registration for upload.getFile',
+    );
   }
 
   // Dialog methods
   Future<List<TLObject>> getDialogs({int? limit}) async {
-    throw UnimplementedError('Requires TL type registration for messages.getDialogs');
+    throw UnimplementedError(
+      'Requires TL type registration for messages.getDialogs',
+    );
   }
 
   // Chat methods

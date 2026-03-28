@@ -55,8 +55,9 @@ void main() {
     });
 
     test('inline link [text](url)', () {
-      final (text, entities) =
-          parseMarkdown('[click here](https://example.com)');
+      final (text, entities) = parseMarkdown(
+        '[click here](https://example.com)',
+      );
       expect(text, 'click here');
       expect(entities[0], isA<MessageEntityTextUrl>());
       final e = entities[0] as MessageEntityTextUrl;
@@ -108,8 +109,7 @@ void main() {
     });
 
     test('round-trip link', () {
-      final (text, entities) =
-          parseMarkdown('[label](https://dart.dev)');
+      final (text, entities) = parseMarkdown('[label](https://dart.dev)');
       final result = unparseMarkdown(text, entities);
       expect(result, '[label](https://dart.dev)');
     });

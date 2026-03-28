@@ -5,30 +5,54 @@ class MessageEntityBold extends TLObject {
   final int offset;
   final int length;
   MessageEntityBold(this.offset, this.length);
-  @override int get constructorId => 0xbd610bc9;
-  @override int get subclassOfId => 0;
-  @override toBytes() => throw UnimplementedError();
-  @override Map<String, dynamic> toDict() => {'_': 'MessageEntityBold', 'offset': offset, 'length': length};
+  @override
+  int get constructorId => 0xbd610bc9;
+  @override
+  int get subclassOfId => 0;
+  @override
+  toBytes() => throw UnimplementedError();
+  @override
+  Map<String, dynamic> toDict() => {
+    '_': 'MessageEntityBold',
+    'offset': offset,
+    'length': length,
+  };
 }
 
 class MessageEntityItalic extends TLObject {
   final int offset;
   final int length;
   MessageEntityItalic(this.offset, this.length);
-  @override int get constructorId => 0x826f8b60;
-  @override int get subclassOfId => 0;
-  @override toBytes() => throw UnimplementedError();
-  @override Map<String, dynamic> toDict() => {'_': 'MessageEntityItalic', 'offset': offset, 'length': length};
+  @override
+  int get constructorId => 0x826f8b60;
+  @override
+  int get subclassOfId => 0;
+  @override
+  toBytes() => throw UnimplementedError();
+  @override
+  Map<String, dynamic> toDict() => {
+    '_': 'MessageEntityItalic',
+    'offset': offset,
+    'length': length,
+  };
 }
 
 class MessageEntityCode extends TLObject {
   final int offset;
   final int length;
   MessageEntityCode(this.offset, this.length);
-  @override int get constructorId => 0x28a20571;
-  @override int get subclassOfId => 0;
-  @override toBytes() => throw UnimplementedError();
-  @override Map<String, dynamic> toDict() => {'_': 'MessageEntityCode', 'offset': offset, 'length': length};
+  @override
+  int get constructorId => 0x28a20571;
+  @override
+  int get subclassOfId => 0;
+  @override
+  toBytes() => throw UnimplementedError();
+  @override
+  Map<String, dynamic> toDict() => {
+    '_': 'MessageEntityCode',
+    'offset': offset,
+    'length': length,
+  };
 }
 
 class MessageEntityPre extends TLObject {
@@ -36,20 +60,37 @@ class MessageEntityPre extends TLObject {
   final int length;
   final String language;
   MessageEntityPre(this.offset, this.length, this.language);
-  @override int get constructorId => 0x73924be0;
-  @override int get subclassOfId => 0;
-  @override toBytes() => throw UnimplementedError();
-  @override Map<String, dynamic> toDict() => {'_': 'MessageEntityPre', 'offset': offset, 'length': length, 'language': language};
+  @override
+  int get constructorId => 0x73924be0;
+  @override
+  int get subclassOfId => 0;
+  @override
+  toBytes() => throw UnimplementedError();
+  @override
+  Map<String, dynamic> toDict() => {
+    '_': 'MessageEntityPre',
+    'offset': offset,
+    'length': length,
+    'language': language,
+  };
 }
 
 class MessageEntityStrike extends TLObject {
   final int offset;
   final int length;
   MessageEntityStrike(this.offset, this.length);
-  @override int get constructorId => 0xbf0693d4;
-  @override int get subclassOfId => 0;
-  @override toBytes() => throw UnimplementedError();
-  @override Map<String, dynamic> toDict() => {'_': 'MessageEntityStrike', 'offset': offset, 'length': length};
+  @override
+  int get constructorId => 0xbf0693d4;
+  @override
+  int get subclassOfId => 0;
+  @override
+  toBytes() => throw UnimplementedError();
+  @override
+  Map<String, dynamic> toDict() => {
+    '_': 'MessageEntityStrike',
+    'offset': offset,
+    'length': length,
+  };
 }
 
 class MessageEntityTextUrl extends TLObject {
@@ -57,10 +98,19 @@ class MessageEntityTextUrl extends TLObject {
   final int length;
   final String url;
   MessageEntityTextUrl(this.offset, this.length, this.url);
-  @override int get constructorId => 0x76a6d327;
-  @override int get subclassOfId => 0;
-  @override toBytes() => throw UnimplementedError();
-  @override Map<String, dynamic> toDict() => {'_': 'MessageEntityTextUrl', 'offset': offset, 'length': length, 'url': url};
+  @override
+  int get constructorId => 0x76a6d327;
+  @override
+  int get subclassOfId => 0;
+  @override
+  toBytes() => throw UnimplementedError();
+  @override
+  Map<String, dynamic> toDict() => {
+    '_': 'MessageEntityTextUrl',
+    'offset': offset,
+    'length': length,
+    'url': url,
+  };
 }
 
 (String, List<TLObject>) parseMarkdown(String message) {
@@ -116,7 +166,8 @@ class MessageEntityTextUrl extends TLObject {
     if (!found) {
       for (final entry in delimiters.entries) {
         final delim = entry.key;
-        if (i + delim.length <= message.length && message.substring(i, i + delim.length) == delim) {
+        if (i + delim.length <= message.length &&
+            message.substring(i, i + delim.length) == delim) {
           final endIndex = message.indexOf(delim, i + delim.length);
           if (endIndex != -1) {
             final content = message.substring(i + delim.length, endIndex);

@@ -44,7 +44,9 @@ void main() {
     test('tgWriteBytes / tgReadBytes large (>= 254 bytes)', () {
       final w = BinaryWriter();
       final data = Uint8List(300);
-      for (var i = 0; i < 300; i++) { data[i] = i % 256; }
+      for (var i = 0; i < 300; i++) {
+        data[i] = i % 256;
+      }
       w.tgWriteBytes(data);
       final r = BinaryReader(w.toBytes());
       expect(r.tgReadBytes(), data);

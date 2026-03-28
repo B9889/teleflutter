@@ -5,12 +5,19 @@ import 'package:crypto/crypto.dart';
 int generateRandomLong({bool signed = true}) {
   final random = Random.secure();
   final bytes = Uint8List(8);
-  for (var i = 0; i < 8; i++) { bytes[i] = random.nextInt(256); }
+  for (var i = 0; i < 8; i++) {
+    bytes[i] = random.nextInt(256);
+  }
   final bd = ByteData.sublistView(bytes);
-  return signed ? bd.getInt64(0, Endian.little) : bd.getUint64(0, Endian.little);
+  return signed
+      ? bd.getInt64(0, Endian.little)
+      : bd.getUint64(0, Endian.little);
 }
 
-(Uint8List, Uint8List) generateKeyDataFromNonce(BigInt serverNonce, BigInt newNonce) {
+(Uint8List, Uint8List) generateKeyDataFromNonce(
+  BigInt serverNonce,
+  BigInt newNonce,
+) {
   final serverNonceBytes = _bigIntToBytes(serverNonce, 16, signed: true);
   final newNonceBytes = _bigIntToBytes(newNonce, 32, signed: true);
 
@@ -30,7 +37,9 @@ int generateRandomLong({bool signed = true}) {
 
 Uint8List _bigIntToBytes(BigInt value, int length, {bool signed = false}) {
   final result = Uint8List(length);
-  var v = signed && value < BigInt.zero ? (BigInt.one << (length * 8)) + value : value;
+  var v = signed && value < BigInt.zero
+      ? (BigInt.one << (length * 8)) + value
+      : value;
   for (var i = 0; i < length; i++) {
     result[i] = (v & BigInt.from(0xFF)).toInt();
     v >>= 8;
