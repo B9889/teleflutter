@@ -239,7 +239,7 @@ class _SessionPageState extends State<SessionPage> {
               ),
               const SizedBox(height: 8),
               Text(
-                'الصق StringSession للاتصال باستخدام MTProto.',
+                'استورد جلسة Telethon v1 للاتصال بحسابك عبر MTProto.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.white.withValues(alpha: .68)),
               ),
@@ -337,7 +337,7 @@ class _SessionPageState extends State<SessionPage> {
               ),
               const SizedBox(height: 18),
               const Text(
-                'تنبيه أمني: StringSession تمنح حائزها إمكانية الوصول إلى حسابك. لا تشاركها مع أي شخص ولا تضعها في GitHub. تُحفظ البيانات محلياً عبر Android Keystore.',
+                'تنبيه أمني: جلسة Telethon تمنح حائزها إمكانية الوصول إلى حسابك. لا تشاركها مع أي شخص ولا تضعها في GitHub. تُحفظ البيانات محلياً عبر Android Keystore.',
                 style: TextStyle(fontSize: 12, color: Colors.orangeAccent, height: 1.5),
               ),
               const SizedBox(height: 18),
