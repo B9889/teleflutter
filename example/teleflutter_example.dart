@@ -1,22 +1,21 @@
+import 'package:logging/logging.dart';
 import 'package:teleflutter/teleflutter.dart';
 
+final _log = Logger('teleflutter.example');
+
 void main() async {
-  // Example usage of TeleFlutter
   final client = TelegramClient(
-    ':memory:', // or StringSession('...') or path to file
-    12345, // api_id
+    ':memory:',
+    12345,
     'your_api_hash_here',
   );
 
-  // Connect
   await client.connect();
-  print('Connected: ${client.isConnected}');
+  _log.info('Connected: ${client.isConnected}');
 
-  // Register event handler
   client.on(NewMessage(pattern: r'hello'), (event) {
-    print('New message: ${(event as NewMessageEvent).text}');
+    _log.info('New message: ${(event as NewMessageEvent).text}');
   });
 
-  // Disconnect
   await client.disconnect();
 }
