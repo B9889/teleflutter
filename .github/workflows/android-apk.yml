@@ -48,6 +48,10 @@ jobs:
         working-directory: example
         run: flutter analyze
 
+      - name: Run tests
+        working-directory: example
+        run: flutter test
+
       - name: Build release APK
         working-directory: example
         run: flutter build apk --release
