@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:teleflutter/src/crypto/auth_key.dart';
 import 'package:teleflutter/teleflutter.dart';
 
 void main() {
