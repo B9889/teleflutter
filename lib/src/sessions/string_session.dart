@@ -1,36 +1,51 @@
 import 'dart:convert';
 import 'dart:typed_data';
+
 import '../crypto/auth_key.dart';
 import 'memory_session.dart';
 
+/// A serialisable Telegram session compatible with the library's v1 format.
+///
+/// The encoded payload is: DC id, IPv4 address, port and 256-byte auth key.
+/// Keep the returned string private: anyone holding it may access the account.
 class StringSession extends MemorySession {
-  static const String _encoding = '1'; // Version prefix
+  static const String _encoding = '1';
 
   StringSession([String? sessionString]) {
     if (sessionString != null && sessionString.isNotEmpty) {
-      _load(sessionString);
+      _load(sessionString.trim());
     }
   }
 
   void _load(String sessionString) {
-    if (sessionString[0] != _encoding) {
-      throw ArgumentError('Invalid session string version');
+    if (!sessionString.startsWith(_encoding)) {
+      throw ArgumentError('Unsupported session string version');
     }
 
-    final data = base64Url.decode(sessionString.substring(1));
-    if (data.length < 259) {
-      throw ArgumentError('Session string too short');
+    late final Uint8List data;
+    try {
+      data = Uint8List.fromList(base64Url.decode(sessionString.substring(1)));
+    } on FormatException {
+      throw ArgumentError('Session string is not valid Base64URL');
     }
 
-    final bd = ByteData.sublistView(Uint8List.fromList(data));
-    final dcId = bd.getUint8(0);
+    // v1 currently stores IPv4 (1 + 4 + 2 + 256 = 263 bytes).
+    if (data.length != 263) {
+      throw ArgumentError(
+        'Unsupported session payload length: ${data.length}. '
+        'This version expects an IPv4 StringSession.',
+      );
+    }
 
-    // Read IP address (4 or 16 bytes depending on IPv4/IPv6)
-    final ipBytes = data.sublist(1, 5);
-    final ip = ipBytes.join('.');
-
-    final port = bd.getUint16(5, Endian.big);
+    final view = ByteData.sublistView(data);
+    final dcId = view.getUint8(0);
+    final ip = data.sublist(1, 5).join('.');
+    final port = view.getUint16(5, Endian.big);
     final authKeyData = Uint8List.fromList(data.sublist(7, 263));
+
+    if (dcId == 0 || port == 0 || authKeyData.every((byte) => byte == 0)) {
+      throw ArgumentError('Session data is incomplete or invalid');
+    }
 
     setDc(dcId, ip, port);
     authKey = AuthKey(authKeyData);
@@ -38,30 +53,32 @@ class StringSession extends MemorySession {
 
   @override
   void save() {
-    // String sessions are saved by calling toString()
+    // Persist by explicitly calling encode().
   }
 
   String encode() {
+    if (dcId == 0 || serverAddress.isEmpty || port == 0 || authKey?.key == null) {
+      throw StateError('Cannot encode an incomplete Telegram session');
+    }
+
+    final parts = serverAddress.split('.');
+    if (parts.length != 4) {
+      throw StateError('Only IPv4 sessions are supported by this encoder');
+    }
+
     final buffer = BytesBuilder();
     buffer.addByte(dcId);
-
-    // IP address as 4 bytes
-    final parts = serverAddress.split('.');
     for (final part in parts) {
-      buffer.addByte(int.parse(part));
+      final octet = int.tryParse(part);
+      if (octet == null || octet < 0 || octet > 255) {
+        throw StateError('Invalid IPv4 address');
+      }
+      buffer.addByte(octet);
     }
 
-    // Port as 2 bytes big-endian
-    final portData = ByteData(2);
-    portData.setUint16(0, port, Endian.big);
+    final portData = ByteData(2)..setUint16(0, port, Endian.big);
     buffer.add(portData.buffer.asUint8List());
-
-    // Auth key (256 bytes)
-    if (authKey?.key != null) {
-      buffer.add(authKey!.key!);
-    } else {
-      buffer.add(Uint8List(256));
-    }
+    buffer.add(authKey!.key!);
 
     return _encoding + base64Url.encode(buffer.toBytes());
   }
