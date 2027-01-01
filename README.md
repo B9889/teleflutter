@@ -142,6 +142,13 @@ try {
 
 Bug reports and feature requests are welcome via [GitHub Issues](https://github.com/your-org/teleflutter/issues).
 
+
+## Android example app
+
+An Arabic Flutter example that imports a v1 IPv4 `StringSession`, connects the MTProto transport, and stores credentials locally using Android secure storage is available in [`example/`](example/README.md).
+
+The Android example is an early connection prototype, **not a complete Telegram client**. High-level authentication, dialogs, and message methods still need generated TL schema support. See the example README for build instructions and limitations. Never commit or share a real StringSession.
+
 ---
 
 ## License
