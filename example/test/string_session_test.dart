@@ -20,6 +20,21 @@ void main() {
       expect(restored.encode(), encoded);
     });
 
+    test('round-trips a Telethon IPv6 session', () {
+      final original = StringSession()
+        ..setDc(4, '2001:67c:4e8:f002::a', 443)
+        ..authKey = AuthKey(Uint8List.fromList(List<int>.generate(256, (i) => 255 - i)));
+
+      final encoded = original.encode();
+      final restored = StringSession(encoded);
+
+      expect(restored.dcId, 4);
+      expect(restored.serverAddress, '2001:67c:4e8:f002::a');
+      expect(restored.port, 443);
+      expect(restored.authKey?.key, original.authKey?.key);
+      expect(restored.encode(), encoded);
+    });
+
     test('rejects malformed or unsupported session strings', () {
       expect(() => StringSession('not-a-session'), throwsArgumentError);
       expect(() => StringSession('1AAAA'), throwsArgumentError);
