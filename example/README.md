@@ -27,7 +27,7 @@ The generated Android platform folder is intentionally not committed; the GitHub
 
 This is **not yet a complete Telegram client**. In the current Teleflutter library, `auth.sendCodeRequest`, `auth.signIn`, `users.getUsers`, `messages.getDialogs` and `messages.sendMessage` still throw `UnimplementedError` pending TL schema registration. Therefore the prototype can establish the transport connection but cannot confirm the account identity, display chats, or send messages.
 
-The current StringSession implementation supports the library's v1 IPv4 payload. IPv6 session payloads are not yet supported.
+The StringSession parser supports Telethon v1 IPv4 and IPv6 payloads. This covers the session string layout only; the wider Telegram client API remains incomplete.
 
 ## Security
 
