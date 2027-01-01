@@ -272,8 +272,8 @@ class _SessionPageState extends State<SessionPage> {
               const SizedBox(height: 10),
               TextField(
                 controller: _session,
-                minLines: 3,
-                maxLines: 5,
+                minLines: _hideSession ? 1 : 3,
+                maxLines: _hideSession ? 1 : 5,
                 obscureText: _hideSession,
                 autocorrect: false,
                 enableSuggestions: false,
